@@ -121,7 +121,8 @@ Plans:
 **Goal:** Replace the public GMGN trending endpoint scrape with the official GMGN Agent API — authenticated, rate-limit-friendly, and more reliable token data ingestion
 **Requirements**: TBD
 **Depends on:** Phase 16
-**Plans:** 3/3 plans complete
+**Plans:** 2 plans
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 17 to break down)
+- [ ] 17-00-PLAN.md — Wave 0 gate: endpoint URL verification + bluechip_owner_percentage scale confirmation + failing test scaffold
+- [ ] 17-01-PLAN.md — Replace GmgnFetcher fetch internals with X-APIKEY authenticated Agent API call; delete dead code; turn tests GREEN
