@@ -114,15 +114,15 @@ Plans:
 | 14. Signal Outcome Tracking        | 4/4 | Complete    | 2026-04-09 | -          |
 | 15. Coin Sourcing + Observability  | 5/5 | Complete    | 2026-04-18 | -          |
 | 16. ProviderRouter Extension       | 3/3 | Complete    | 2026-04-20 | -          |
-| 17. GMGN Agent API Integration     | v1.1      | 0/2            | In progress (checkpoint) | -          |
+| 17. GMGN Agent API Integration     | 1/2 | In Progress|  | -          |
 
 ### Phase 17: GMGN Agent API Integration
 
 **Goal:** Replace the public GMGN trending endpoint scrape with the official GMGN Agent API — authenticated, rate-limit-friendly, and more reliable token data ingestion
 **Requirements**: TBD
 **Depends on:** Phase 16
-**Plans:** 2 plans
+**Plans:** 1/2 plans executed
 
 Plans:
-- [~] 17-00-PLAN.md — Wave 0 gate: endpoint URL verification + bluechip_owner_percentage scale confirmation + failing test scaffold (Tasks 1-2 done; Task 3 at human-verify checkpoint)
+- [x] 17-00-PLAN.md — Wave 0 gate: confirmed openapi.gmgn.ai URL, three-part auth (X-APIKEY + timestamp + client_id), double-nested json.data.data.rank envelope, ratio-scale bluechip (MIN_BLUECHIP_PCT=0.01), RED test scaffold ready (completed 2026-05-19)
 - [ ] 17-01-PLAN.md — Replace GmgnFetcher fetch internals with X-APIKEY authenticated Agent API call; delete dead code; turn tests GREEN

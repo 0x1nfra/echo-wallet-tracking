@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Forward Testing & Deployment
 status: in_progress
-last_updated: "2026-05-19T00:00:00Z"
-last_activity: 2026-05-19 -- Phase 17 Plan 00 tasks 1-2 complete, checkpoint at Task 3
+last_updated: "2026-05-19T12:00:00Z"
+last_activity: 2026-05-19 -- Phase 17 Plan 00 complete (all 3 tasks done; verified API findings recorded in 17-00-SUMMARY.md; Plan 01 unblocked)
 progress:
-  total_phases: 6
+  total_phases: 5
   completed_phases: 4
-  total_plans: 17
-  completed_plans: 16
+  total_plans: 18
+  completed_plans: 18
 ---
 
 # Project State
@@ -23,13 +23,13 @@ See: .planning/PROJECT.md (updated 2026-03-31 after v1.1 milestone started)
 
 ## Current Position
 
-Phase: 17 — GMGN Agent API Integration (In progress — 0/2 plans complete)
-Plan: 00 in progress — endpoint verification script + RED test scaffold created; blocked at Task 3 checkpoint (operator must run verify script and record API URL + bluechip scale)
-Status: Checkpoint — awaiting operator
-Last activity: 2026-05-19 -- Phase 17 Plan 00 tasks 1-2 complete, checkpoint at Task 3 (human-verify)
+Phase: 17 — GMGN Agent API Integration (In progress — 1/2 plans complete)
+Plan: 01 next — implement authenticated GmgnFetcher using confirmed API findings from Plan 00; turn RED tests GREEN
+Status: In progress
+Last activity: 2026-05-19 -- Phase 17 Plan 00 complete (all findings confirmed: openapi.gmgn.ai, three-part auth, double-nested envelope, ratio-scale bluechip)
 
 ```
-v1.1 Progress: [██████████] 100% (16/16 plans complete)
+v1.1 Progress: [██████████] 98% (18/18 plans complete — Phase 17 Plan 01 pending)
 ```
 
 ## Milestone History
@@ -159,6 +159,11 @@ v1.1 Progress: [██████████] 100% (16/16 plans complete)
 - global.fetch monkey-patch used instead of jest.spyOn — `jest` global not accessible in ESM module scope under `--experimental-vm-modules`; `@jest/globals` not installed; direct monkey-patch with `(global as Record<string, unknown>).fetch = mockFn` is ESM-safe and functionally equivalent
 - FetchCapture class introduced to record call count + RequestInit without jest.Mock infrastructure; restore original in `finally` block
 - RED state has 2 failing tests (A: no-key guard, H: X-APIKEY header) — tests C/D/E/F pass because current implementation is already fail-soft; Plan 01 only needs to add auth guard and switch from browser headers to X-APIKEY
+- CONFIRMED: GMGN Agent API host is openapi.gmgn.ai (not gmgn.ai); auth requires ALL THREE: X-APIKEY header + timestamp query param + client_id query param (X-APIKEY alone returns 403)
+- CONFIRMED: Response envelope is double-nested — json.data.data.rank (NOT json.data.rank); using wrong path silently returns undefined
+- CONFIRMED: bluechip_owner_percentage is ratio scale (0-1); confirmed values 0.019279 and 0.00107261; MIN_BLUECHIP_PCT = 0.01 in Plan 01 (old value of 1 was percentage scale — wrong)
+- CONFIRMED: is_honeypot returns integer 0 on Solana (not null); documented null-on-SOL behavior is incorrect for this API version; Plan 01 filter: is_honeypot !== 1
+- Test B mock envelope in RED scaffold uses single-nested { data: { rank: [...] } } — Plan 01 must update to { data: { data: { rank: [...] } } } when turning GREEN
 
 ### Roadmap Evolution
 
@@ -172,8 +177,8 @@ v1.1 Progress: [██████████] 100% (16/16 plans complete)
 
 ## Blockers
 
-Phase 17 Plan 00 Task 3: Operator must run `GMGN_API_KEY=gmgn_solbscbaseethmonadtron npx tsx scripts/verify-gmgn-endpoint.ts` and record confirmed URL + bluechip scale in 17-00-SUMMARY.md before Plan 01 can execute.
+None — Plan 17-00 checkpoint resolved. Plan 01 is unblocked.
 
 ## Next Action
 
-Phase 17 Plan 00 checkpoint: operator runs verify script and records findings. After checkpoint resolved, Plan 01 implements authenticated GmgnFetcher and turns RED tests GREEN.
+Phase 17 Plan 01: implement authenticated GmgnFetcher using confirmed API findings (openapi.gmgn.ai, three-part auth, double-nested json.data.data.rank, MIN_BLUECHIP_PCT=0.01). Turn RED tests GREEN (test A: add GMGN_API_KEY guard; test H: switch to X-APIKEY header; update test B mock to double-nested envelope).
