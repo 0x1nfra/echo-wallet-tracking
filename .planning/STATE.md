@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Forward Testing & Deployment
-status: completed
-last_updated: "2026-04-20T02:35:03.892Z"
-last_activity: 2026-04-20 -- Phase 16 Plan 02 complete
+status: in_progress
+last_updated: "2026-05-19T00:00:00Z"
+last_activity: 2026-05-19 -- Phase 17 Plan 00 tasks 1-2 complete, checkpoint at Task 3
 progress:
-  total_phases: 5
+  total_phases: 6
   completed_phases: 4
-  total_plans: 16
+  total_plans: 17
   completed_plans: 16
 ---
 
@@ -23,10 +23,10 @@ See: .planning/PROJECT.md (updated 2026-03-31 after v1.1 milestone started)
 
 ## Current Position
 
-Phase: 16 — ProviderRouter Extension (Complete — 2/2 plans complete)
-Plan: 02 complete — bundler.ts and wash-trader.ts getDefaultFetcher() rewired to sharedProviderRouter; both detectors gain Shyft fallback and throw-on-exhaustion (API-01, API-03 satisfied)
-Status: Complete
-Last activity: 2026-04-20 -- Phase 16 Plan 02 complete
+Phase: 17 — GMGN Agent API Integration (In progress — 0/2 plans complete)
+Plan: 00 in progress — endpoint verification script + RED test scaffold created; blocked at Task 3 checkpoint (operator must run verify script and record API URL + bluechip scale)
+Status: Checkpoint — awaiting operator
+Last activity: 2026-05-19 -- Phase 17 Plan 00 tasks 1-2 complete, checkpoint at Task 3 (human-verify)
 
 ```
 v1.1 Progress: [██████████] 100% (16/16 plans complete)
@@ -154,6 +154,12 @@ v1.1 Progress: [██████████] 100% (16/16 plans complete)
 - Zero changes to detector interfaces (D-05) and test files (D-06) — only `getDefaultFetcher` function body modified in each of bundler.ts and wash-trader.ts
 - Dynamic `await import('../fetchers/providers/index.js')` kept inside function body (not top-level) — preserves lazy-load isolation for test-time DI injection pattern
 
+### Phase 17 Plan 00 Decisions (2026-05-19)
+
+- global.fetch monkey-patch used instead of jest.spyOn — `jest` global not accessible in ESM module scope under `--experimental-vm-modules`; `@jest/globals` not installed; direct monkey-patch with `(global as Record<string, unknown>).fetch = mockFn` is ESM-safe and functionally equivalent
+- FetchCapture class introduced to record call count + RequestInit without jest.Mock infrastructure; restore original in `finally` block
+- RED state has 2 failing tests (A: no-key guard, H: X-APIKEY header) — tests C/D/E/F pass because current implementation is already fail-soft; Plan 01 only needs to add auth guard and switch from browser headers to X-APIKEY
+
 ### Roadmap Evolution
 
 - Phase 17 added: GMGN Agent API Integration — replace public trending endpoint scrape with official GMGN Agent API (https://docs.gmgn.ai/index/gmgn-agent-api) for authenticated, rate-limit-friendly token data ingestion
@@ -162,11 +168,12 @@ v1.1 Progress: [██████████] 100% (16/16 plans complete)
 
 - **Phase 15**: Before building AutoSourcer filter logic, verify DexScreener boost endpoint (`/token-boosts/latest/v1`) live JSON response field names (`chainId`, `tokenAddress`, `boostAmount`). A mismatch silently breaks the Solana token filter.
 - **Phase 16**: Before implementing ShyftProvider `getTransactionDetails`, get a real Shyft response for a known bundled transaction to verify native transfer action type names. Building against inferred field names risks silent bundler detection failures.
+- **Phase 17**: Before Plan 01 implements authenticated GmgnFetcher, operator must run `scripts/verify-gmgn-endpoint.ts` to confirm: (1) which URL path returns HTTP 200, (2) whether bluechip_owner_percentage is ratio (0-1) or percentage (0-100) scale.
 
 ## Blockers
 
-None.
+Phase 17 Plan 00 Task 3: Operator must run `GMGN_API_KEY=gmgn_solbscbaseethmonadtron npx tsx scripts/verify-gmgn-endpoint.ts` and record confirmed URL + bluechip scale in 17-00-SUMMARY.md before Plan 01 can execute.
 
 ## Next Action
 
-Phase 16 complete — all 2 plans executed, all 3 requirements satisfied (API-01, API-02, API-03). Run `/gsd:verify-work` for final goal-backward audit of Phase 16. Next: Phase 17 — GMGN Agent API Integration.
+Phase 17 Plan 00 checkpoint: operator runs verify script and records findings. After checkpoint resolved, Plan 01 implements authenticated GmgnFetcher and turns RED tests GREEN.

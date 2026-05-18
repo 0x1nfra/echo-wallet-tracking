@@ -114,7 +114,7 @@ Plans:
 | 14. Signal Outcome Tracking        | 4/4 | Complete    | 2026-04-09 | -          |
 | 15. Coin Sourcing + Observability  | 5/5 | Complete    | 2026-04-18 | -          |
 | 16. ProviderRouter Extension       | 3/3 | Complete    | 2026-04-20 | -          |
-| 17. GMGN Agent API Integration     | v1.1      | 0/TBD          | Not started | -          |
+| 17. GMGN Agent API Integration     | v1.1      | 0/2            | In progress (checkpoint) | -          |
 
 ### Phase 17: GMGN Agent API Integration
 
@@ -124,5 +124,5 @@ Plans:
 **Plans:** 2 plans
 
 Plans:
-- [ ] 17-00-PLAN.md — Wave 0 gate: endpoint URL verification + bluechip_owner_percentage scale confirmation + failing test scaffold
+- [~] 17-00-PLAN.md — Wave 0 gate: endpoint URL verification + bluechip_owner_percentage scale confirmation + failing test scaffold (Tasks 1-2 done; Task 3 at human-verify checkpoint)
 - [ ] 17-01-PLAN.md — Replace GmgnFetcher fetch internals with X-APIKEY authenticated Agent API call; delete dead code; turn tests GREEN
