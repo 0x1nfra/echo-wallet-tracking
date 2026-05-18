@@ -21,15 +21,17 @@ function makeToken(overrides: Partial<GmgnToken> = {}): GmgnToken {
     holder_count: 200,
     open_timestamp: nowSec - 7200, // 2 hours old — within 1h–72h window
     is_honeypot: null,             // null on Solana (not 1)
-    bluechip_owner_percentage: 5,  // Plan 01 will confirm scale; test uses a value that passes regardless
+    bluechip_owner_percentage: 0.05,  // ratio scale (0-1) confirmed in Phase 17 Plan 00; 0.05 = 5%, well above 0.01 threshold
     ...overrides,
   };
 }
 
-// Helper: build a mock API 200 response with the GMGN rank envelope
+// Helper: build a mock API 200 response with the GMGN Agent API double-nested rank envelope
+// Confirmed structure (Phase 17 Plan 00): { data: { data: { rank: [...] } } }
+// NOT single-nested { data: { rank: [...] } } — that path is undefined in the Agent API response
 function makeRankResponse(tokens: GmgnToken[]): Response {
   return new Response(
-    JSON.stringify({ data: { rank: tokens } }),
+    JSON.stringify({ data: { data: { rank: tokens } } }),
     { status: 200, headers: { 'Content-Type': 'application/json' } }
   );
 }
