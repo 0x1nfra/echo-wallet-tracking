@@ -207,5 +207,29 @@ describe('GmgnFetcher', () => {
       expect(passed).toHaveLength(0);
       expect(filteredCount).toBe(1);
     });
+
+    it('does not filter tokens where is_honeypot is null (unset/EVM field — passes filter)', () => {
+      const fetcher = new GmgnFetcher();
+      const token = makeToken({ is_honeypot: null });
+      const { passed } = fetcher.applyPreFilters([token]);
+      expect(passed).toHaveLength(1); // null is_honeypot does NOT trigger the filter
+    });
+
+    it('does not filter tokens where is_honeypot is 0 (Solana — integer safe value)', () => {
+      // Confirmed Phase 17 Plan 00: Solana tokens return is_honeypot: 0 (integer), not null
+      // The filter uses is_honeypot === 1, so 0 is treated as safe and passes through
+      const fetcher = new GmgnFetcher();
+      const token = makeToken({ is_honeypot: 0 });
+      const { passed } = fetcher.applyPreFilters([token]);
+      expect(passed).toHaveLength(1); // 0 is_honeypot does NOT trigger the filter
+    });
+
+    it('filters out tokens where is_honeypot is 1 (confirmed honeypot)', () => {
+      const fetcher = new GmgnFetcher();
+      const token = makeToken({ is_honeypot: 1 });
+      const { passed, filteredCount } = fetcher.applyPreFilters([token]);
+      expect(passed).toHaveLength(0);
+      expect(filteredCount).toBe(1);
+    });
   });
 });
