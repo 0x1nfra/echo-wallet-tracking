@@ -2,6 +2,61 @@
 
 <h1>Admin — System Health</h1>
 
+<section
+  x-data="{
+    mint: '',
+    loading: false,
+    result: null,
+    error: null,
+    async discover() {
+      if (!this.mint.trim()) return;
+      this.loading = true;
+      this.result = null;
+      this.error = null;
+      try {
+        const res = await fetch('/admin/discover', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mint: this.mint.trim() })
+        });
+        const data = await res.json();
+        if (!res.ok) { this.error = data.error ?? 'Discovery failed'; }
+        else { this.result = data; }
+      } catch (e) {
+        this.error = String(e);
+      } finally {
+        this.loading = false;
+      }
+    }
+  }"
+>
+  <h2>Discover Wallets from Token CA</h2>
+  <p style="color:#888;font-size:0.9em">Paste a Solana token mint address to find early smart-money buyers and run them through detection + scoring.</p>
+  <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
+    <input
+      type="text"
+      x-model="mint"
+      placeholder="Token mint address (CA)"
+      style="flex:1;padding:6px 10px;font-family:monospace;font-size:0.9em"
+      @keydown.enter="discover()"
+    />
+    <button @click="discover()" :disabled="loading" style="padding:6px 16px">
+      <span x-show="!loading">Discover</span>
+      <span x-show="loading">Running...</span>
+    </button>
+  </div>
+  <div x-show="error" style="color:red;margin-bottom:8px" x-text="error"></div>
+  <div x-show="result">
+    <table>
+      <tr><td>Candidates evaluated</td><td x-text="result?.totalCandidates"></td></tr>
+      <tr><td>Added to tracking</td><td x-text="result?.added"></td></tr>
+      <tr><td>Rejected</td><td x-text="result?.rejected"></td></tr>
+      <tr><td>Already tracked</td><td x-text="result?.alreadyTracked"></td></tr>
+      <tr><td>Run ID</td><td x-text="result?.runId"></td></tr>
+    </table>
+  </div>
+</section>
+
 <section>
   <h2>Monitor Cycle Health</h2>
   <table>

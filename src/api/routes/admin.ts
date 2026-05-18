@@ -4,6 +4,26 @@ import { sourcing_log } from '../../db/schema.js';
 import { desc } from 'drizzle-orm';
 
 export default async function adminRoutes(app: FastifyInstance): Promise<void> {
+  app.post('/admin/discover', async (req, reply) => {
+    const body = req.body as Record<string, string> | undefined;
+    const mint = body?.mint?.trim() ?? '';
+
+    if (!mint) {
+      return reply.status(400).send({ error: 'mint is required' });
+    }
+
+    const { runDiscovery } = await import('../../discovery/index.js');
+    const result = await runDiscovery(mint, { minScore: 70 });
+
+    return reply.send({
+      runId: result.runId,
+      totalCandidates: result.totalCandidates,
+      added: result.added,
+      rejected: result.rejected,
+      alreadyTracked: result.alreadyTracked,
+    });
+  });
+
   app.get('/admin', async (_req, reply) => {
     // Use dynamic imports to avoid circular dependencies
     const { monitorLoop } = await import('../../commands/wallet.js');

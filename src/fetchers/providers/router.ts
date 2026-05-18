@@ -121,7 +121,7 @@ export class ProviderRouter implements RpcProvider {
   getStatus(): Array<{ index: number; name: string; state: 'active' | 'cooldown'; lastError: string | null }> {
     return this.providers.map((provider, i) => ({
       index: i,
-      name: provider.constructor.name,
+      name: (provider as { name?: string }).name ?? `provider[${i}]`,
       state: this.isOnCooldown(i) ? 'cooldown' : 'active',
       lastError: this.lastError.get(i) ?? null,
     }));
