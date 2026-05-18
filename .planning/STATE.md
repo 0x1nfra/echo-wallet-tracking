@@ -2,12 +2,12 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Forward Testing & Deployment
-status: in_progress
-last_updated: "2026-05-19T12:00:00Z"
-last_activity: 2026-05-19 -- Phase 17 Plan 00 complete (all 3 tasks done; verified API findings recorded in 17-00-SUMMARY.md; Plan 01 unblocked)
+status: complete
+last_updated: "2026-05-19T00:00:00Z"
+last_activity: "2026-05-19 -- Phase 17 Plan 01 complete (GmgnFetcher rewritten with X-APIKEY auth, 13 tests GREEN, TypeScript clean, auto-sourcer.ts unchanged)"
 progress:
   total_phases: 5
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 18
   completed_plans: 18
 ---
@@ -23,13 +23,13 @@ See: .planning/PROJECT.md (updated 2026-03-31 after v1.1 milestone started)
 
 ## Current Position
 
-Phase: 17 — GMGN Agent API Integration (In progress — 1/2 plans complete)
-Plan: 01 next — implement authenticated GmgnFetcher using confirmed API findings from Plan 00; turn RED tests GREEN
-Status: In progress
-Last activity: 2026-05-19 -- Phase 17 Plan 00 complete (all findings confirmed: openapi.gmgn.ai, three-part auth, double-nested envelope, ratio-scale bluechip)
+Phase: 17 — GMGN Agent API Integration (Complete — 2/2 plans done)
+Plan: All plans complete — Phase 17 finished
+Status: Complete
+Last activity: 2026-05-19 -- Phase 17 Plan 01 complete (GmgnFetcher rewritten with authenticated GMGN Agent API; 13 tests GREEN; TypeScript clean; auto-sourcer.ts zero changes)
 
 ```
-v1.1 Progress: [██████████] 98% (18/18 plans complete — Phase 17 Plan 01 pending)
+v1.1 Progress: [██████████] 100% (20/20 plans complete — Phase 17 done)
 ```
 
 ## Milestone History
@@ -154,6 +154,15 @@ v1.1 Progress: [██████████] 98% (18/18 plans complete — Ph
 - Zero changes to detector interfaces (D-05) and test files (D-06) — only `getDefaultFetcher` function body modified in each of bundler.ts and wash-trader.ts
 - Dynamic `await import('../fetchers/providers/index.js')` kept inside function body (not top-level) — preserves lazy-load isolation for test-time DI injection pattern
 
+### Phase 17 Plan 01 Decisions (2026-05-19)
+
+- MIN_BLUECHIP_PCT = 0.01 (ratio scale): confirmed from Phase 17 Plan 00 live API values (0.019279, 0.00107261); old value 1 was percentage scale — wrong for Agent API
+- is_honeypot filter uses === 1: Solana returns integer 0 (not null); filter accepts both 0 and null as safe; only is_honeypot === 1 triggers the filter
+- GmgnFetcher class name kept unchanged (not renamed to GmgnAgentFetcher) — avoids auto-sourcer.ts import churn with zero functional benefit
+- Manual while-loop retry used instead of p-retry — avoids ESM interop complexity, keeps 401 no-retry logic explicit and readable
+- Test makeRankResponse updated to double-nested envelope { data: { data: { rank: [...] } } } — matches confirmed Agent API response structure from Plan 00 verification
+- Three-part auth per request: X-APIKEY header + timestamp (unix secs via Math.floor(Date.now()/1000)) + client_id (UUID via randomUUID()) — all three required, X-APIKEY alone returns 403
+
 ### Phase 17 Plan 00 Decisions (2026-05-19)
 
 - global.fetch monkey-patch used instead of jest.spyOn — `jest` global not accessible in ESM module scope under `--experimental-vm-modules`; `@jest/globals` not installed; direct monkey-patch with `(global as Record<string, unknown>).fetch = mockFn` is ESM-safe and functionally equivalent
@@ -177,8 +186,8 @@ v1.1 Progress: [██████████] 98% (18/18 plans complete — Ph
 
 ## Blockers
 
-None — Plan 17-00 checkpoint resolved. Plan 01 is unblocked.
+None — Phase 17 complete. All plans executed.
 
 ## Next Action
 
-Phase 17 Plan 01: implement authenticated GmgnFetcher using confirmed API findings (openapi.gmgn.ai, three-part auth, double-nested json.data.data.rank, MIN_BLUECHIP_PCT=0.01). Turn RED tests GREEN (test A: add GMGN_API_KEY guard; test H: switch to X-APIKEY header; update test B mock to double-nested envelope).
+Phase 17 complete — v1.1 milestone complete. All 20 plans across Phases 13-17 executed. Next milestone planning needed.
