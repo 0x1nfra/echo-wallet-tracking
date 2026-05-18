@@ -39,6 +39,7 @@ const SHYFT_NATIVE_TRANSFER_ACTION_TYPES: ReadonlySet<string> = new Set([
 ]);
 
 export class ShyftProvider implements RpcProvider {
+  readonly name = 'ShyftProvider';
   private client: AxiosInstance;
   private apiKey: string;
 

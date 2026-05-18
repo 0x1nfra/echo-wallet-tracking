@@ -2,6 +2,7 @@ import type { HeliusFetcher } from '../helius.js';
 import type { RpcProvider, ProviderTransaction } from './types.js';
 
 export class HeliusProvider implements RpcProvider {
+  readonly name = 'HeliusProvider';
   private fetcher: HeliusFetcher;
 
   constructor(fetcher: HeliusFetcher) {

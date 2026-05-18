@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Forward Testing & Deployment
 status: completed
-last_updated: "2026-04-20T02:35:03.892Z"
-last_activity: 2026-04-20 -- Phase 16 Plan 02 complete
+last_updated: "2026-05-18T17:33:38.713Z"
+last_activity: 2026-05-19 -- Phase 17 Plan 01 complete (GmgnFetcher rewritten with authenticated GMGN Agent API; 13 tests GREEN; TypeScript clean; auto-sourcer.ts zero changes)
 progress:
   total_phases: 5
-  completed_phases: 4
-  total_plans: 16
-  completed_plans: 16
+  completed_phases: 5
+  total_plans: 18
+  completed_plans: 18
 ---
 
 # Project State
@@ -23,13 +23,13 @@ See: .planning/PROJECT.md (updated 2026-03-31 after v1.1 milestone started)
 
 ## Current Position
 
-Phase: 16 — ProviderRouter Extension (Complete — 2/2 plans complete)
-Plan: 02 complete — bundler.ts and wash-trader.ts getDefaultFetcher() rewired to sharedProviderRouter; both detectors gain Shyft fallback and throw-on-exhaustion (API-01, API-03 satisfied)
+Phase: 17 — GMGN Agent API Integration (Complete — 2/2 plans done)
+Plan: All plans complete — Phase 17 finished
 Status: Complete
-Last activity: 2026-04-20 -- Phase 16 Plan 02 complete
+Last activity: 2026-05-19 -- Phase 17 Plan 01 complete (GmgnFetcher rewritten with authenticated GMGN Agent API; 13 tests GREEN; TypeScript clean; auto-sourcer.ts zero changes)
 
 ```
-v1.1 Progress: [██████████] 100% (16/16 plans complete)
+v1.1 Progress: [██████████] 100% (20/20 plans complete — Phase 17 done)
 ```
 
 ## Milestone History
@@ -154,6 +154,26 @@ v1.1 Progress: [██████████] 100% (16/16 plans complete)
 - Zero changes to detector interfaces (D-05) and test files (D-06) — only `getDefaultFetcher` function body modified in each of bundler.ts and wash-trader.ts
 - Dynamic `await import('../fetchers/providers/index.js')` kept inside function body (not top-level) — preserves lazy-load isolation for test-time DI injection pattern
 
+### Phase 17 Plan 01 Decisions (2026-05-19)
+
+- MIN_BLUECHIP_PCT = 0.01 (ratio scale): confirmed from Phase 17 Plan 00 live API values (0.019279, 0.00107261); old value 1 was percentage scale — wrong for Agent API
+- is_honeypot filter uses === 1: Solana returns integer 0 (not null); filter accepts both 0 and null as safe; only is_honeypot === 1 triggers the filter
+- GmgnFetcher class name kept unchanged (not renamed to GmgnAgentFetcher) — avoids auto-sourcer.ts import churn with zero functional benefit
+- Manual while-loop retry used instead of p-retry — avoids ESM interop complexity, keeps 401 no-retry logic explicit and readable
+- Test makeRankResponse updated to double-nested envelope { data: { data: { rank: [...] } } } — matches confirmed Agent API response structure from Plan 00 verification
+- Three-part auth per request: X-APIKEY header + timestamp (unix secs via Math.floor(Date.now()/1000)) + client_id (UUID via randomUUID()) — all three required, X-APIKEY alone returns 403
+
+### Phase 17 Plan 00 Decisions (2026-05-19)
+
+- global.fetch monkey-patch used instead of jest.spyOn — `jest` global not accessible in ESM module scope under `--experimental-vm-modules`; `@jest/globals` not installed; direct monkey-patch with `(global as Record<string, unknown>).fetch = mockFn` is ESM-safe and functionally equivalent
+- FetchCapture class introduced to record call count + RequestInit without jest.Mock infrastructure; restore original in `finally` block
+- RED state has 2 failing tests (A: no-key guard, H: X-APIKEY header) — tests C/D/E/F pass because current implementation is already fail-soft; Plan 01 only needs to add auth guard and switch from browser headers to X-APIKEY
+- CONFIRMED: GMGN Agent API host is openapi.gmgn.ai (not gmgn.ai); auth requires ALL THREE: X-APIKEY header + timestamp query param + client_id query param (X-APIKEY alone returns 403)
+- CONFIRMED: Response envelope is double-nested — json.data.data.rank (NOT json.data.rank); using wrong path silently returns undefined
+- CONFIRMED: bluechip_owner_percentage is ratio scale (0-1); confirmed values 0.019279 and 0.00107261; MIN_BLUECHIP_PCT = 0.01 in Plan 01 (old value of 1 was percentage scale — wrong)
+- CONFIRMED: is_honeypot returns integer 0 on Solana (not null); documented null-on-SOL behavior is incorrect for this API version; Plan 01 filter: is_honeypot !== 1
+- Test B mock envelope in RED scaffold uses single-nested { data: { rank: [...] } } — Plan 01 must update to { data: { data: { rank: [...] } } } when turning GREEN
+
 ### Roadmap Evolution
 
 - Phase 17 added: GMGN Agent API Integration — replace public trending endpoint scrape with official GMGN Agent API (https://docs.gmgn.ai/index/gmgn-agent-api) for authenticated, rate-limit-friendly token data ingestion
@@ -162,11 +182,12 @@ v1.1 Progress: [██████████] 100% (16/16 plans complete)
 
 - **Phase 15**: Before building AutoSourcer filter logic, verify DexScreener boost endpoint (`/token-boosts/latest/v1`) live JSON response field names (`chainId`, `tokenAddress`, `boostAmount`). A mismatch silently breaks the Solana token filter.
 - **Phase 16**: Before implementing ShyftProvider `getTransactionDetails`, get a real Shyft response for a known bundled transaction to verify native transfer action type names. Building against inferred field names risks silent bundler detection failures.
+- **Phase 17**: Before Plan 01 implements authenticated GmgnFetcher, operator must run `scripts/verify-gmgn-endpoint.ts` to confirm: (1) which URL path returns HTTP 200, (2) whether bluechip_owner_percentage is ratio (0-1) or percentage (0-100) scale.
 
 ## Blockers
 
-None.
+None — Phase 17 complete. All plans executed.
 
 ## Next Action
 
-Phase 16 complete — all 2 plans executed, all 3 requirements satisfied (API-01, API-02, API-03). Run `/gsd:verify-work` for final goal-backward audit of Phase 16. Next: Phase 17 — GMGN Agent API Integration.
+Phase 17 complete — v1.1 milestone complete. All 20 plans across Phases 13-17 executed. Next milestone planning needed.
