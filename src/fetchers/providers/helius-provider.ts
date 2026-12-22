@@ -2,6 +2,7 @@ import type { HeliusFetcher } from '../helius.js';
 import type { RpcProvider, ProviderTransaction } from './types.js';
 
 export class HeliusProvider implements RpcProvider {
+  readonly name = 'HeliusProvider';
   private fetcher: HeliusFetcher;
 
   constructor(fetcher: HeliusFetcher) {
@@ -18,5 +19,9 @@ export class HeliusProvider implements RpcProvider {
 
   fetchOnePage(address: string, limit: number): Promise<ProviderTransaction[]> {
     return this.fetcher.fetchOnePage(address, limit);
+  }
+
+  getTransactionDetails(signature: string): Promise<ProviderTransaction> {
+    return this.fetcher.getTransaction(signature);
   }
 }
