@@ -1,5 +1,6 @@
 -- Add source column to wallets table
 ALTER TABLE wallets ADD COLUMN source TEXT;
+--> statement-breakpoint
 
 -- Create sourcing_log table
 CREATE TABLE IF NOT EXISTS sourcing_log (

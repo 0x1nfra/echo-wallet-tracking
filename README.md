@@ -1,3 +1,5 @@
+> **Status: paused (December 2026).** Not under active development. The code is kept here for reference.
+
 **Why this project exists**
 
 Tracking profitable wallets is a core edge in memecoin trading, but verifying wallet quality across multiple data sources is slow and fragmented. I built Echo to automate that — it started as a simple wallet scorer and evolved into a full signal engine that continuously screens wallets and surfaces buy signals when tracked traders converge on the same token.
